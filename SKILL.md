@@ -657,10 +657,13 @@ import { Line, Pie, Column } from '@ant-design/charts';
 #### 4.2.2 筛选区 Card（≥ 3 项）
 - **列数**：固定 3 列（`Col span={8}`）
 - **标签**：右对齐（`labelAlign: 'right'`）
+- **Form.Item 底部间距统一**：所有筛选项的 `Form.Item` 必须设置 `style={{ marginBottom: 0 }}`
+- **多行间距统一来源**：筛选区多行间距必须仅由 `Row` 控制，统一使用 `gutter={[24, 24]}`（横向 24、纵向 24）
 - **收起时**：最多 2 行（5 个筛选项），按钮组在第 2 行第 3 列
 - **展开时**：所有筛选项显示，按钮组在最后一行吸右
 - **展开/收起**：超过 5 个筛选项时显示
 - **最后一行 Form.Item**：设置 `style={{ marginBottom: 0 }}`
+- **按钮区 Form.Item**：与筛选项保持一致，必须设置 `style={{ marginBottom: 0 }}`
 - **按钮吸右（建议）**：按钮容器尽量贴右边界，不要居中或靠左
   - 推荐写法：`<Col span={8} style={{ display: 'flex', justifyContent: 'flex-end' }}>`
   - 或：`<Col span={8} style={{ textAlign: 'right' }}>` + `<Form.Item style={{ marginBottom: 0, width: '100%' }}>`

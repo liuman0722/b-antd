@@ -1,8 +1,8 @@
 ---
 name: b-antd
-description: 生成严格遵循 B 端商家系统设计规范的 React + Ant Design 代码。适用于创建列表页、表单页、详情页等，当用户需要创建 B 端页面或使用 Ant Design 组件时使用此 skill。
-version: 1.0.0
-lastUpdated: 2026-03-20
+description: 生成严格遵循 B 端商家系统设计规范的 React + Ant Design 代码。适用于创建列表页、表单页、详情页、报表页等，当用户需要创建 B 端页面或使用 Ant Design 组件时使用此 skill。
+version: 1.2.0
+lastUpdated: 2026-05-14
 ---
 
 # B 端商家系统 - Ant Design Skill 规范
@@ -11,8 +11,8 @@ lastUpdated: 2026-03-20
 
 ## 版本信息
 
-- 当前版本：`1.0.0`
-- 发布日期：`2026-03-20`
+- 当前版本：`1.2.0`
+- 发布日期：`2026-05-14`
 - 维护方式：语义化版本（SemVer）
   - `MAJOR`：不兼容变更（规则重构、默认行为变化）
   - `MINOR`：向后兼容新增（新增规范章节、增加默认兜底）
@@ -29,7 +29,7 @@ lastUpdated: 2026-03-20
 ## 文档导航（先用后读）
 
 - 新手先看：`零门槛快速开始（第一次用先看这里）`
-- 页面实现规则：`三、页面模板`
+- 页面实现规则：`三、页面模板`（含 **报表页** `3.6`，其中 **AI 模块** `3.6.7`）
 - 复杂组件规则：`四、复杂组件规范`
 - 红线约束：`五、禁止事项`
 - 参考资料文件：
@@ -71,6 +71,10 @@ lastUpdated: 2026-03-20
 - 若缺少校验规则：仅补充通用必填校验，复杂规则留 TODO 提示。
 
 ### 常见失败与修正 Prompt
+- 现象：指标卡点了但下面图表不变  
+  修正：`按 b-antd 报表页 3.6.4 形态 C：维护 activeMetricKey，点击更新状态并驱动主图表区（及明细）同一数据流重新请求或切换序列。`
+- 现象：报表筛选改了但图和表数据不一致  
+  修正：`按 b-antd 报表页 3.6.5：筛选状态单一数据源，同一请求或同一状态驱动全部图表与表格。`
 - 现象：布局不符合规范  
   修正：`按 b-antd 规范重做布局：Content padding 24，筛选区和表格区 Card 分离，表格 Card body paddingTop 16、paddingBottom 0。`
 - 现象：样式不符合规范（筛选区不是 Card / 表格操作列不吸右 / Card 边框异常）  
@@ -83,16 +87,19 @@ lastUpdated: 2026-03-20
   修正：`按 b-antd 规则只保留一个：全局导航可触达时仅标题，不可触达时仅面包屑。`
 - 现象：表单按钮位置不符合  
   修正：`按 b-antd 表单规则调整按钮：单 Card 放表单内，多 Card 使用底部 fixed 操作栏并右对齐。`
+- 现象：筛选区竖向留白巨大、查询/重置像单独占一行或与表单项「脱节」；展开后按钮悬在半空  
+  修正：`按 b-antd 4.2.2 落地：所有筛选项 Form.Item 一律 marginBottom: 0，纵向间距只交给 Row gutter={[24,24]}；Row 建议 align="top"；展开态不要把按钮放在独立的整行 Col span={24} 再叠 marginTop，改用最后一行栅格末列吸右（如 Col span={16} 占位 + span={8} flex-end 放按钮组，或末行第三列直接放按钮）；筛选 Form 上统一 layout="horizontal" labelAlign="right" labelCol/wrapperCol（如 8/16），避免首行表单项漏设 marginBottom 与 gutter 叠加。`
 
 ### PM 友好模式（只写需求也可用）
 
-当用户没有明确说“常规列表页/表单页/详情页”时，按以下流程执行，不要要求用户先学页面术语。
+当用户没有明确说“常规列表页/表单页/详情页/报表页”时，按以下流程执行，不要要求用户先学页面术语。
 
 **自动判型规则（需求 -> 页面类型）**
 - 包含“查询/筛选/批量/导出/分页/列表管理” -> 优先判为列表页
 - 包含“新建/编辑/提交/配置/创建流程” -> 优先判为表单页
 - 包含“详情/记录/时间线/审批进度/操作历史” -> 优先判为详情页
-- 同时包含“指标看板 + 列表 + 详情联动” -> 判为灵活页面（模块编排页）
+- 包含“报表/经营分析/数据统计/指标/同比/环比/趋势图/分布图/可视化”且**以读数与图表为主** -> 优先判为 **报表页**（见 `3.6`）
+- 同时包含“指标看板 + 列表 + 详情联动”且强调**操作与流程** -> 判为灵活页面（模块编排页，`4.4`）；若仅「筛选 + 多图 + 可选明细表」、无强流程 -> 仍优先报表页
 
 **信息不全时不追问，直接补全并生成**
 - 不主动追问，按自动判型结果直接产出可运行页面。
@@ -102,6 +109,7 @@ lastUpdated: 2026-03-20
 - 表单页默认包含：必填校验、提交/取消、成功反馈与返回逻辑。
 - 详情页默认包含：基本信息区 + 操作记录区（Timeline）。
 - 灵活页面默认包含：摘要卡 + 筛选区 + 图表区 + 表格区 + 抽屉详情（按需裁剪）。
+- 报表页默认包含：页面标题 + 筛选区（常含时间维度）+ 核心指标区 + 图表区（可多块栅格）+ 可选明细表；主操作多为「导出/刷新」，默认不提供「新建」类主按钮除非需求明确。
 
 **生成策略（静默兜底）**
 - 先给出最小可用实现，再在代码或结果说明中标注“待确认项”。
@@ -201,7 +209,7 @@ const themeConfig = {
 - @ant-design/icons 图标
 
 ### 1.4 图表配置
-使用 `@ant-design/charts` 组件库，主题色与系统保持一致。
+使用 `@ant-design/charts` 组件库，主题色与系统保持一致。**报表页**：主图表区与指标卡内的**微型趋势**（小容器 sparkline）均优先在本库内用 `Line` / `Area` / `Column` 等极简配置实现；指标卡「仅数值 / 数值+微型图 / 可点击联动」三种形态见 `3.6.4`。
 
 ```tsx
 import { Line, Pie, Column } from '@ant-design/charts';
@@ -264,6 +272,8 @@ import { Line, Pie, Column } from '@ant-design/charts';
   ...
 </Card>
 ```
+
+- **报表页**：同一 `Card` 内多块并列时的 **大标题 / 子模块标题** 字号与间距见 `3.6.2` 小节「Card 大标题与子模块」；与 `1.6` header 去分割线规则**同时满足**。
 
 ---
 
@@ -346,6 +356,7 @@ import { Line, Pie, Column } from '@ant-design/charts';
 | | 带预览表单页 | 需实时预览效果的表单（如海报编辑、配置预览） |
 | **详情页** | 基础详情页 | 订单详情、用户详情 |
 | | 高级详情页 | 带操作/审批流程的详情 |
+| **报表页** | 经营/统计报表 | 指标 + 图表 + 筛选 + 可选明细；主操作为导出/刷新 |
 | **异常页** | 404/500/无权限 | 错误提示页面 |
 
 ---
@@ -619,6 +630,257 @@ import { Line, Pie, Column } from '@ant-design/charts';
 
 ---
 
+### 3.6 报表页
+
+报表页用于**在一屏内完成「选条件 → 看指标 → 看图 → 必要时下钻明细」**；与常规列表页的差异是：**读数与可视化优先**，表格多为附属明细；与「灵活页面（`4.4`）」的差异是：报表页**不默认**抽屉详情、审批时间线等重流程模块，除非需求写明。
+
+#### 3.6.1 设计稿引用（Figma）
+
+实现前应对照设计稿节点（布局框架 + 应用示例）：
+
+| 说明 | 链接 |
+|------|------|
+| 内容区布局框架 | [node 57-6915](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=57-6915) |
+| 布局框架应用示例 1 | [node 58-14773](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=58-14773) |
+| 布局框架应用示例 2 | [node 58-15810](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=58-15810) |
+| 布局框架应用示例 3 | [node 58-16057](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=58-16057) |
+| 页面应用补充 1 | [node 58-16320](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=58-16320) |
+| 整页示意图（多模块垂直编排，含顶栏/概览/多类图表/表） | [node 60-7895](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7895) |
+| 指标卡·仅数值（不可点击） | [node 60-7902](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7902) |
+| 指标卡·数值+微型趋势/进度（不可点击） | [node 60-7961](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7961)、[node 60-8035](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-8035) |
+| 指标卡·可点击并与下图表联动 | [node 60-8303](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-8303) |
+| Card 大标题 + 子模块标题与横向 24 间距（主次图表框架） | [node 61-10193](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=61-10193) |
+| AI 智能诊断 / 总结块 | [node 2-507](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-507) |
+| AI 智能任务推荐（含子卡） | [node 2-105](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-105) |
+| 子模块内 AI 推荐 / 预测条 | [node 11-2527](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=11-2527) |
+
+**整页示意图 [60-7895](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7895) 拆解（与实现对照）**
+
+该 Frame 为 **1440 宽、纵向长页**，在**同一画布**内自上而下拼合多种模块，用于「一眼看清报表页由哪些块组成」；落地时**按业务只取所需块**，不必一页堆全。
+
+- **全局**：左侧为菜单实例（设计稿宽度约 **208px**）；右侧内容区宽 **1232px**，左右 **24px** 内边距（与 `1.5` / `2.1` 一致）。若与 Skill `2.3` 侧栏 **200px** 不一致，**以项目导航代码为准**，内容区 padding 规则不变。
+- **首行工具条**：左 **面包屑**，右 **日期/时间范围选择**（`DatePicker` / `RangePicker`）。适用于「时间口径常驻首屏」的报表；若同时存在 ≥3 个筛选字段，仍应用独立 **筛选 Card**（`4.2`），并避免**两处**重复放置同一时间控件。
+- **「数据概览」多段纵向示例**：自上而下依次演示指标卡不同密度——含「趋势名称 + 涨跌符号」、**线形进度**（`Progress-Line` 约 8px 高）+「目标完成度 / 目标值」文案、进度条 + **下方微型图占位**（约 67px 高）、以及 **横向加宽的指标卡 + 下方主折线区**（与 `3.6.4` 形态 C、节点 [60-8303](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-8303) 一致）。
+- **主图表区示例**：含「双柱图」、左右分栏「指标组」卡（约 **584×414** 半宽）内嵌饼/环、双「指标卡3」横排、**漏斗图**、**主次图表2**、**热力图 + 右侧上下双饼** 等；**实现统一使用 `@ant-design/charts`**（`1.4`），图例区置于图表 Card 内、与设计位置对齐。
+- **底部大表区域**：示意密集表格/矩阵块（设计中的「编组」矩形占位）；有明细时遵守 `4.3`，**与上方筛选及形态 C 选中指标同一数据流**（`3.6.5`）。
+
+> 若设计稿与本文档冲突，**以设计稿为准**，并在代码注释中标注「按 Figma 例外」。
+
+#### 3.6.2 内容区纵向框架（从上到下）
+
+在全局 `Header + Sider + Content` 不变的前提下，**报表 Content 内**推荐固定信息层级（模块之间 `marginBottom: 16`，与全局 `1.5` 一致）：
+
+```
+页面标题 或 面包屑（二选一，规则见 `4.1`）
+├── （可选）顶栏：面包屑同行右侧放时间范围，见 [60-7895](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7895) 首行；与筛选 Card 勿重复同一时间控件
+├── 筛选区 Card（≥3 项或其它非时间筛选；`4.2`）
+├── 核心指标区（`3.6.4`）
+├── 图表区（`3.6.5`）
+└── 明细数据区（可选；`4.3`）
+```
+
+**模块顺序原则**：
+
+- **筛选永远先于**指标与图表，避免用户先看到过期口径的数据。
+- **指标摘要先于**大图：先给「数」，再给「形」。
+- **图表先于明细表**：表格用于下钻或导出前核对，不宜挤占首屏核心读数区。
+
+##### Card 大标题与子模块（报表框架层）
+
+设计参考：[node 61-10193](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=61-10193)（示意：单 Card 内「左主图 + 右列表」，`title` 为整卡大标题，body 内两块各带子标题）。
+
+**默认规则（与通用 Card 对齐）**
+
+- **所有报表页 Card 的「大标题」**（`Card` 的 `title` / 等价自定义 header 主文案）：**16px**，字重 **`fontWeight: 500` 及以上**（与页面级标题 16px/600 区分层级即可；Ant Design `Card` 默认标题约 16px 时**不再缩小**）。须继续遵守 `1.6`：header **无下分割线**、`padding: '16px 24px 0'`。
+- **同一 Card `body` 内存在多个子模块**时，各子模块的**区块标题**（非 `Card` 的 `title`）：**14px、`fontWeight: 600`**（「加粗」）。若 Figma 标注为 **Medium** 且视觉验收要求略轻，**可降到 500**，以设计稿为准。
+- **子模块横向间距**：同层多列采用 **`Row` + `gutter={[24, 16]}`**（横向 **24**、纵向 **16**）；或两列 `flex` 布局时在**两列之间**保留 **24px**（如 `gap: 24` / 右列 `paddingLeft: 24`），与全局 `1.5` 的 24 体系一致。单列纵向堆叠时**不强行**做左右 24，依赖 Card `body` 默认左右 **24px** padding 即可。
+
+**灵活度（避免过度限制）**
+
+- **单模块 Card**（body 内无第二套「模块标题」）：**不要**为凑规范硬加 14px 子标题。
+- 子区块若使用 **`Tabs` / `Collapse` 自带标题栏`**：以组件默认层级为主，**不把 Tab 标签改成「子模块 14px 粗体」**除非设计明确要求；本条的 14px 粗体主要针对**自定义分栏标题**（如示意中的「销售额趋势」「门店销售额排名」）。
+- **筛选区、表格区、纯指标栅格**等仍按既有 `4.2` / `4.3` / `3.6.4`，不因报表而重复嵌套一层 14px 标题。
+
+```tsx
+// 单 Card：大标题 16 + 子模块 14 粗体 + 子模块横向 24
+<Card
+  title={<span style={{ fontSize: 16, fontWeight: 500 }}>卡片标题</span>}
+  styles={{
+    header: { borderBottom: 'none', minHeight: 'auto', padding: '16px 24px 0' },
+    body: { paddingTop: 16 },
+  }}
+>
+  <Row gutter={[24, 16]}>
+    <Col flex="1">
+      <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>销售额趋势</div>
+      {/* 主图 */}
+    </Col>
+    <Col flex="0 0 280px">
+      <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 8 }}>门店销售额排名</div>
+      {/* 侧栏列表 */}
+    </Col>
+  </Row>
+</Card>
+```
+
+#### 3.6.3 筛选与工具操作
+
+- **筛选项数量**：沿用 `4.2`（≥3 独立 Card；1～2 项可放在**第一块图表 Card**或**指标区 Card**的标题行右侧，右对齐，无 label，`onChange` 触发刷新）。
+- **顶栏时间（可选）**：当全页仅时间为主筛选且需常驻时，可采用示意图 [60-7895](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7895) 首行——**面包屑左侧 + `RangePicker` 右侧**；若另有 ≥3 个筛选项，须增加独立筛选 Card（`4.2`），且**同一 `RangePicker` 不要重复出现**。
+- **工具按钮**：`导出`、`刷新` 等放筛选区最后一列按钮组或图表 Card 标题行右侧；**同一视觉行仅一个主按钮**（通常为「导出」或「查询」之一，按业务定）。
+
+#### 3.6.4 指标卡区（核心模块）
+
+指标区与下方「主图表区」同属读数路径，须先对照 Figma 判定 **三种形态之一**（不可点击两子类 / 可点击联动），避免把「仅展示」做成可点、或漏做选中态与数据联动。
+
+**公共规范（三种形态通用）**
+
+- **外层布局（默认、强制）**：核心指标区须使用**一张**外层 `Card` 包一整行指标（`title` 如「核心指标」或业务命名），`body` 内用 `Row` + `Col` 排布**多个指标分栏**（推荐用带圆角/边框的 `div` 等容器承载 `Statistic` / 微型图 / `Progress`，**不要**再用多张并列的 Ant Design `Card` 充当「一行里的每个指标」）。**标题与样式**遵循 `1.6`（去 header 分割线）。
+- **与用户明确需求的关系**：若用户在需求中**明确要求**「每指标一张独立 Card」等例外版式，以用户描述为准（见文档开头「使用优先级与例外」）。
+- 栅格：`Row gutter={[24, 16]}`；`Col` 常用 `span={6}`（四分栏一行）或 `span={8}`（三分栏一行），窄屏用 `xs/sm/md` 断行。
+- 分栏内信息层级：**主数值 > 指标名称/口径说明**；涨跌、同比等用 `Typography.Text type="secondary"` 或 `Tag`，**不抢主图表区**主色表达。
+- **图表库约定**：报表页**主图表区**（折线、柱状、饼、面积等）**必须**使用 `@ant-design/charts`，API 与主题色遵循 `1.4`。指标卡内**嵌入式微型趋势**（窄条、低高度）仍在 `@ant-design/charts` 内实现：在**固定小高度容器**（如 32～48px）中使用 `Line` / `Area` / `Column` 等并**关闭或极简坐标轴、图例、padding**，形成 sparkline 效果，与主图区技术栈一致；**进度条**类组件可用 `antd` `Progress`（线形/环形）与 [60-7961](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7961)、[60-8035](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-8035) 设计稿对齐。
+
+**形态 A — 指标卡不可点击：仅指标（无数值下微型图）**
+
+- 设计参考：[node 60-7902](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7902)。
+- 实现要点：整块指标区为**纯展示**；各指标分栏不要用 `cursor: pointer`、不要绑 `onClick`；无「选中」视觉态。
+
+**形态 B — 指标卡不可点击：主数值 + 卡内微型趋势或进度**
+
+- 设计参考：[node 60-7961](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7961)、[node 60-8035](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-8035)。
+- 实现要点：微型图/进度条仅**增强可读性**，不改变筛选语义；各指标分栏整体仍**不可点**（无整栏 `onClick`）。微型图容器固定高度（如 32～48px），与 `五、禁止事项` 中「异步闪跳」规避一致。
+
+**形态 C — 指标卡可点击：与下方图表区（及可选明细）联动**
+
+- 设计参考：[node 60-8303](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-8303)。
+- 交互要点：
+  - 维护**单一选中态**（如 `activeMetricKey`）；点击某一**指标分栏**后，**下方图表区及依赖该维度的明细表**同步切换数据源或请求参数，与「筛选条件变更」使用**同一套数据流**（可合并为一次请求返回多系列，或选中变更时触发同一 hook 拉取下图表数据），避免图与表口径分裂（参见 `3.6.5`）。
+  - 选中分栏须有**明确视觉态**（建议：边框 `1px solid #1A66FF` 或背景 `#E6F2FF`，与树选中规范色系一致）；未选中分栏 `hover` 可轻微加深边框，表明可点。
+  - **无障碍**：可点击容器使用 `role="button"`、`tabIndex={0}`，支持 Enter/Space 触发；`aria-pressed` 或 `aria-selected` 与选中态同步。
+  - 默认选中：首屏建议默认选中**第一个**或业务指定的「默认主指标」，避免下图表区空状态语义不清。
+
+#### 3.6.5 图表区（栅格与 Card）
+
+- **主图表区**图表**必须**使用 `@ant-design/charts`（与 `1.4` 一致）；不得用未约定的第三方图表库替代，除非需求或设计明确指定。
+- **单图**：单 `Card` 全宽，`body` 内预留稳定高度（例如 `minHeight: 320`），避免数据异步返回时布局跳动。
+- **多图拼版**：外层统一一个 `Card`（标题为「趋势分析」等）或多 `Card` 并列：
+  - 推荐 `Row gutter={[24, 24]}` + `Col`；主图可占 `span={16}`，辅图 `span={8}`，或双图各 `span={12}`，**与设计稿栅格一致**。
+  - 同一行图表 **Card body 上内边距**统一为 `paddingTop: 16`（与 `1.6` 一致）。
+- **图、表、指标选中联动**：筛选条件或**形态 C 的选中指标**变化时，**同一请求或同一状态**驱动主图表与明细表（及指标卡所需数据），禁止各模块各自请求导致口径不一致。
+
+##### 常见图类型与 Card 标题（对照整页示意 [60-7895](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7895)）
+
+下列组件名均出自 **`@ant-design/charts`**；具体 props 以当前依赖版本文档为准，主题色遵循 `1.4`。
+
+| 设计/示意名称 | 推荐组件 | Card `title` 建议（二选一：业务主题优先，括号内为通用名） |
+|---------------|----------|--------------------------------------------------------------|
+| **双柱图**（两组指标并列对比） | `Column`：用 `xField` + `yField` + **`seriesField`/`colorField` 区分系列**，并列分组柱（设计稿中的「双柱」）；数据为宽表时可先在服务端或前端 `fold` 成长表再绑 `seriesField` | 「___对比分析」或「分类对比」 |
+| **漏斗图** | `Funnel`：`xField`（阶段名）+ `yField`（数量/占比） | 「转化漏斗」或「___漏斗」 |
+| **主次图表**（主趋势 + 次指标/双轴一体） | **单画布双轴**：`DualAxes`（常见为柱+线、左主右次量纲）；**或**拆成两个 `Card`：主区 `Line`/`Area`/`Column`，次区用小高度 `Line`/`Column` 与 `3.6.4` 微型图规则一致 | 主 Card：「___趋势」或「核心走势」；次 Card：「辅助分析」；若单 Card 内双轴则标题用「主次关系分析」 |
+| **热力图 + 右侧双饼** | 左：**热力图**（以 `@ant-design/charts` / 当前版本文档中的热力图导出名为准，常见为 `Heatmap`）；`xField`/`yField`/`colorField`（或等价颜色映射字段）。右：上下各一张 **`Pie`**（`innerRadius`>0 则为环），置于 `Col` 内纵向 `Space`/`Flex` 排列 | 外层可包一层大 Card 标题「关联分析」；子区左「分布热力」、右上「___占比」、右下「___占比」；或三子 Card 各自标题 |
+| **指标组**（半宽 Card 内嵌饼/环） | `Pie` / `Column` / `Bar` 等按稿面；半宽约 **`Col span={12}`**（`Row gutter={24}`） | 「指标组」或「___构成」 |
+| **双指标分栏横排 + 下图表** | 非图表：单张外层指标 `Card` 内 `Row` 横排两分栏；下图仍用上述类型 | 指标区与图**分 Card** 时，上图表 Card 标题与业务指标域一致 |
+
+**图例**：多系列柱/线/饼须在图表配置中开启图例（`legend`），位置与 **Figma 示意**（常在下或右上）对齐；配色使用主色阶 `1.4`，避免与指标卡选中态 `#E6F2FF` 混淆。
+
+```tsx
+// 双柱对比（示意：长表 + seriesField）
+import { Column, Funnel } from '@ant-design/charts';
+<Column data={data} xField="category" yField="value" seriesField="series" color={['#1A66FF', '#4287FF']} />
+<Funnel data={funnelData} xField="stage" yField="value" />
+
+// DualAxes：以 `children` 配置多子图、轴标题与图例字段可读性为准，可参考本仓库 `src/pages/CompetitorAnalysisPage.tsx` 中的 `DualAxes` 写法
+import { DualAxes } from '@ant-design/charts';
+```
+
+#### 3.6.6 明细表（可选）
+
+- 若需明细：整表放在独立 `Card`，规范**完全继承** `4.3`（操作列 `fixed: 'right'` + `width`、`scroll={{ x: 'max-content' }}`、分页文案）。
+- 报表场景常见「下载全量」与「当前页」并存：在按钮文案上区分（例如「导出当前筛选结果」），避免用户误解范围。
+
+#### 3.6.7 AI 总结、洞察与推荐（主题与层级）
+
+用于报表页中的 **AI 智能诊断、AI 总结、智能任务/门店推荐、子模块内的「AI 预测」行**等。与业务数据可视化区分：**图表、主按钮、指标选中态仍用 `1.1` 主色 `#1A66FF` 体系**；AI 区块使用**独立青蓝渐变品牌色**，避免用户把 AI 文案与图表数据系列混淆。
+
+**本节不写死字号：** 所有 **标题 / 正文 / 行内标签** 的 `fontSize`、字重、行高一律跟随 **`3.6.2`「Card 大标题与子模块」** 与 Ant Design **`Typography`** / **`theme.useToken()`** 字阶（含 `Card` 默认 `title`、子模块标题、段落与 `type="secondary"`），不在此重复 px，避免与整页 Card 规范打架。
+
+**设计稿**
+
+| 场景 | 链接 |
+|------|------|
+| AI 诊断 / 总结列表（带头像行、多条洞察） | [node 2-507](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-507) |
+| 智能任务推荐（标题 + 说明 + 多列子卡） | [node 2-105](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-105) |
+| 子模块内嵌：行内「AI预测」+ 说明文案 | [node 11-2527](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=11-2527) |
+
+**主题 Token（摘自 Figma，与稿不一致时以稿为准；仅色与面，不含字号）**
+
+| 名称 | 值 | 用途 |
+|------|-----|------|
+| **AI 标题字渐变** | `linear-gradient(90deg, #0078FE 0%, #00D1E8 100%)` | 需强调「AI 品牌」的标题或标签（配合 `background-clip: text` 渐变字）；**具体字号同 `3.6.2` 对应层级** |
+| **AI 容器背景** | `linear-gradient(101deg ~ 105deg, #E4F0FF 0%, #F1F6FF 100%)` | 整块 AI `Card` / 外层容器背景 |
+| **AI 容器阴影** | `0 0 10px rgba(146, 180, 226, 0.15)` | 整块 AI 容器轻悬浮 |
+| **AI 内子卡背景** | `rgba(255, 255, 255, 0.6)` + `border-radius: 8px` + `padding: 16px` | [2-105](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-105) 内多列推荐卡 |
+| **行内 AI 条背景** | `linear-gradient(90deg, rgba(0, 120, 254, 0.06), rgba(0, 209, 232, 0.06))` | [11-2527](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=11-2527) 胶囊条 |
+| **正文与辅助色** | 主文 `rgba(0,0,0,0.85)`；辅助 `type="secondary"` / `0.45` / `0.65` | 用 `Typography` 默认语义即可；**字号不写在本节** |
+
+**约定图标（`@ant-design/icons`）**
+
+- **`BulbOutlined`**：整块 AI 洞察 / 总结类模块**主标题行**左侧（与 2-507「灵感/诊断」语义一致）。
+- **`ThunderboltOutlined`**：**预测、短时结论、行内「AI 预测」条**标题侧（与「预测」语感一致）。
+- **尺寸**：不写死 px；与同行标题字对齐即可（`Space` / `Flex` + `alignItems: 'center'`，图标 `style` 可用 `fontSize: token.fontSizeLG` 或与标题 `lineHeight` 协调的 `em`，以视觉与无障碍可辨认为准）。
+
+**版式与结构（与 Figma 节点对齐；字号仍归 `3.6.2`）**
+
+- **整块模块**（[2-507](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-507)）：外层 `border-radius: 8px`，`padding: 16px`，主纵 **`gap: 12px`**；首行：**BulbOutlined** + 渐变标题 + 右侧关闭等操作。
+- **列表式洞察**：每行左侧小图标 + `Typography` 文案；行间距 **`gap: 8px`**。
+- **智能推荐多列**（[2-105](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-105)）：首行「渐变主标题 + `Typography.Text type="secondary"` 说明」；子卡半透明白底、圆角 8、内边距 16；**结论词**（如「较高」）可用与标题相同的**渐变字**强调。
+- **子模块行内条**（[11-2527](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=11-2527)）：`border-radius: 4px`，水平 **`padding: 8px`**；左侧 **ThunderboltOutlined**，「AI 预测」类标签用渐变字，后续说明与正文同级或**比 `3.6.2` 子模块标题轻一级**（`Typography` 小号等），**勿在此处再抄一套 px 字号**。
+
+**灵活度**
+
+- 无 AI 能力或未接入模型时**不渲染**该视觉壳，勿用 AI 渐变装饰普通说明文案。
+- 若产品改为极简 `Alert`，可保留语义但**弱化为灰底 + 左侧 `#1A66FF` 竖条**；强 AI 品牌场景优先采用本节的渐变体系。
+- **禁止**将 `@ant-design/charts` 数据系列色整体替换为 AI 渐变，以免与图例、无障碍区分冲突。
+
+```tsx
+// Token 常量（可置于报表页同文件顶部；字号交给 Card / Typography / theme，此处只保留色面）
+const AI_TITLE_GRADIENT = 'linear-gradient(90deg, #0078FE 0%, #00D1E8 100%)';
+const AI_PANEL_BG = 'linear-gradient(105deg, #E4F0FF 0%, #F1F6FF 100%)';
+const AI_PANEL_SHADOW = '0 0 10px rgba(146, 180, 226, 0.15)';
+const AI_INLINE_BAR_BG = 'linear-gradient(90deg, rgba(0, 120, 254, 0.06), rgba(0, 209, 232, 0.06))';
+
+// 渐变标题示例（需 -webkit- 前缀以兼容 WebKit；不要写死 fontSize，与 3.6.2 标题层级一致即可）
+const aiGradientText: React.CSSProperties = {
+  backgroundImage: AI_TITLE_GRADIENT,
+  WebkitBackgroundClip: 'text',
+  backgroundClip: 'text',
+  color: 'transparent',
+  fontWeight: 500,
+};
+```
+
+#### 3.6.8 页面级 Tabs（多子报表）
+
+- 若左侧导航已区分报表入口，**避免**再套一层页面级 Tabs；若同一菜单下多视图（如「概览 / 明细 / 对比」），可用 Tabs，且 **Tab 内不再重复页面大标题**（见 `五、禁止事项`）。
+- 切换 Tab 时明确是否**保留筛选条件**：默认保留；若设计为独立口径，应在 Tab 切换时重置并提示。
+
+#### 3.6.9 报表页专用 Prompt（可复制）
+
+```text
+使用 b-antd，生成报表页「___」。
+筛选项：时间范围、___、___（共 N 项）；
+指标卡形态：A 仅数值 / B 数值+微型图或进度 / C 可点击联动下图；
+指标卡：___、___、___；
+图表：___（单图或主辅图栅格说明）；
+是否需要明细表：是/否；若需要，列：___；
+主操作：导出 / 刷新；
+是否需要 AI 模块：是/否（诊断 / 推荐 / 行内「AI预测」条）；若是，按 skill `3.6.7` 主题色、约定图标（Bulb / Thunderbolt）与 Figma 节点 2-507、2-105、11-2527；字号与字阶按 `3.6.2` Card 规范自动对齐；
+请对照 Figma 报表页整理稿节点布局，Content padding 24，模块间距 16，图表用 @ant-design/charts，业务主色 #1A66FF。
+```
+
+---
+
 ## 四、复杂组件规范
 
 ### 4.1 面包屑规范
@@ -657,16 +919,38 @@ import { Line, Pie, Column } from '@ant-design/charts';
 #### 4.2.2 筛选区 Card（≥ 3 项）
 - **列数**：固定 3 列（`Col span={8}`）
 - **标签**：右对齐（`labelAlign: 'right'`）
-- **Form.Item 底部间距统一**：所有筛选项的 `Form.Item` 必须设置 `style={{ marginBottom: 0 }}`
-- **多行间距统一来源**：筛选区多行间距必须仅由 `Row` 控制，统一使用 `gutter={[24, 24]}`（横向 24、纵向 24）
+- **Form 级布局（推荐）**：在 `<Form>` 上统一 `layout="horizontal"`、`labelAlign="right"`、`labelCol={{ span: 8 }}`、`wrapperCol={{ span: 16 }}`，各 `Form.Item` 不再重复写 `labelCol`/`wrapperCol`（减少遗漏、与 Ant Design 多列表单示例一致）。
+- **Form.Item 底部间距统一**：**每一行**筛选项及按钮区的 `Form.Item` 均须 `style={{ marginBottom: 0 }}`（含筛选区首行；漏掉首行会导致「第一行与第二行之间多出一块默认 margin」）。
+- **多行间距统一来源**：筛选区多行间距必须仅由 `Row` 控制，统一使用 `gutter={[24, 24]}`（横向 24、纵向 24）；**禁止**再依赖 `Form.Item` 默认 `margin-bottom` 充当行距。
+- **行对齐**：`Row` 建议 `align="top"`，避免列等高拉伸时操作列与输入区视觉错位；按钮列可再加 `alignItems: 'flex-end'` 与控件底缘对齐。
 - **收起时**：最多 2 行（5 个筛选项），按钮组在第 2 行第 3 列
 - **展开时**：所有筛选项显示，按钮组在最后一行吸右
 - **展开/收起**：超过 5 个筛选项时显示
 - **最后一行 Form.Item**：设置 `style={{ marginBottom: 0 }}`
 - **按钮区 Form.Item**：与筛选项保持一致，必须设置 `style={{ marginBottom: 0 }}`
 - **按钮吸右（建议）**：按钮容器尽量贴右边界，不要居中或靠左
-  - 推荐写法：`<Col span={8} style={{ display: 'flex', justifyContent: 'flex-end' }}>`
-  - 或：`<Col span={8} style={{ textAlign: 'right' }}>` + `<Form.Item style={{ marginBottom: 0, width: '100%' }}>`
+  - 与**同一套** `Row` + `Col span={8}` 栅格对齐：末行第三列直接放「查询 / 重置 / 展开」时，推荐  
+    `<Col span={8} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}>`  
+    + `<Form.Item style={{ marginBottom: 0, width: '100%', textAlign: 'right' }}>`
+  - 当末行已被 3 个筛选项占满、按钮需单独成行时：**不要**使用 `<Row style={{ marginTop: 24 }}><Col span={24}>` 仅放按钮（易产生「第三行悬空」和大空白）。应使用**栅格末列吸右**，例如：  
+    `<Row gutter={[24, 24]} align="top"><Col span={16} /><Col span={8} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}><Form.Item style={{ marginBottom: 0 }}>…按钮…</Form.Item></Col></Row>`  
+    或与 Ant Design 高级搜索示例一致，在最后一行用 `offset` 将按钮组推到右侧（等价效果即可）。
+- **响应式注意**：若每个筛选项 `Col` 使用 `xs={24}` 而操作列仍在同一 `Row` 内，窄屏下会出现「一筛一项一行、按钮被挤到极下方」。报表/列表筛选以 **≥lg 三列** 为主时，优先使用 `lg={8}`（或 `md`/`sm` 分段）并避免在 `xs` 下无意义地铺满 24；若必须移动优先，可改为抽屉内筛选或横向滚动容器，并在需求中说明。
+
+```tsx
+// 末行仅操作区吸右（示意；与官方 Form + Grid 高级搜索一致）
+<Row gutter={[24, 24]} align="top">
+  <Col span={16} />
+  <Col span={8} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}>
+    <Form.Item style={{ marginBottom: 0 }}>
+      <Space>
+        <Button type="primary">查询</Button>
+        <Button>重置</Button>
+      </Space>
+    </Form.Item>
+  </Col>
+</Row>
+```
 
 ```
 收起状态：
@@ -785,12 +1069,79 @@ import { Line, Pie, Column } from '@ant-design/charts';
 | 筛选标签左对齐 | 优先右对齐 `labelAlign: 'right'`（作为可读性红线） |
 | 单列表单组件自适应宽度 | 固定 328px |
 | 多列表单不足 3 项不占位 | 用空 Col 占位 |
+| 形态 A/B 指标分栏做成可点击（cursor:pointer / onClick）却无数值下图联动 | 不可点击形态去掉误导交互；需联动则用形态 C 并实现选中态与数据驱动 |
+| 形态 C 可点指标无选中态、点击后下图表不随 `activeMetricKey` 更新 | 实现 `3.6.4` 形态 C：选中样式 + 单一状态驱动主图与明细 |
+| 核心指标区用多张并列 `Card` 充当「一行一指标」 | 统一为**一张**外层 `Card` + 内层 `Row`/`Col` 指标分栏（容器 + 边框/选中态）；除非用户在需求中**明确要求**每指标独立 Card |
 | 使用 moment.js | 使用 dayjs |
 | Menu/Breadcrumb 用 children | 使用 items 属性 |
+| 筛选区首行或展开区 `Form.Item` 未设 `marginBottom: 0`，或与 `Row` 的 `marginTop` 叠加大块竖空白 | 全部筛选项与按钮区 `marginBottom: 0`，行距只来自 `gutter={[24,24]}`（见 `4.2.2`） |
+| 展开态用 `Col span={24}` 单独一行放按钮并加 `marginTop` | 末行栅格末列吸右（如 `span={16}` + `span={8}` 或 `offset`），见 `4.2.2` |
 
 ---
 
 ## 六、版本变更记录（Changelog）
+
+### v1.2.0 - 2026-05-14
+
+**Changed**
+
+- `3.6.4`：核心指标区**默认**统一为「**单张**外层 `Card` 包一整行 + 内层 `Row`/`Col` 指标分栏」；从规范正文中移除「每指标一张小 Card」并列方案；形态 A/B/C 表述对齐为「分栏」；`3.6.5` 表格中「双指标卡横排」改为「双指标分栏横排」。
+- `五、禁止事项`：新增「多张并列 `Card` 充当一行一指标」反模式及正确做法。
+
+### v1.1.7 - 2026-05-13
+
+**Added**
+
+- `4.2.2`：筛选区实现细则——`Form` 级 `labelCol`/`wrapperCol`、**首行也必须** `marginBottom: 0`、`Row align="top"`、展开态**禁止**「整行 span=24 + marginTop 仅按钮」、末行 **`Col span={16}` + `span={8}` 吸右**写法及代码示意；补充响应式 `xs={24}` 与按钮行脱节说明。
+- `五、禁止事项`：筛选竖向留白、展开按钮行反模式两条。
+- `常见失败与修正 Prompt`：筛选区竖向留白 / 按钮「脱节」一条。
+
+**Changed**
+
+- 版本号至 `1.1.7`（筛选区文档与 Ant Design 高级搜索表单实现对齐）。
+
+### v1.1.6 - 2026-05-13
+
+**Changed**
+
+- `3.6.7`：AI 模块规范改为只锁定**主题 Token**与 **`BulbOutlined` / `ThunderboltOutlined`** 图标语义；**不在本节写死字号**，字号与字阶统一归入 `3.6.2` Card + `Typography` / `theme`；`3.6.9` 报表 Prompt 同步说明。
+
+### v1.1.5 - 2026-05-12
+
+**Added**
+
+- 报表页 `3.6.7`：AI 总结 / 洞察 / 推荐 / 行内「AI预测」主题色与版式（渐变字 `#0078FE`→`#00D1E8`、面板背景 `#E4F0FF`→`#F1F6FF`、阴影、子卡半透明白底、行内条 6% 渐变底）；设计节点 [2-507](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-507)、[2-105](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=2-105)、[11-2527](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=11-2527)；与业务主色 `#1A66FF` 及图表色区分。原 `3.6.7`/`3.6.8` 顺延为 `3.6.8`/`3.6.9`。
+
+### v1.1.4 - 2026-05-12
+
+**Added**
+
+- 报表页 `3.6.2`：补充「Card 大标题与子模块」框架——大标题 **16px** 与通用 Card 一致、子模块标题 **14px 加粗**、子模块横向间距 **24px**；对照 [61-10193](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=61-10193)；写明与 `Tabs`/`Collapse` 共存的灵活度。`1.6` 增加报表交叉引用；`3.6.1` Figma 表增一行。
+
+### v1.1.3 - 2026-05-12
+
+**Added**
+
+- `3.6.5` 增补「常见图类型与 Card 标题」：双柱图（`Column`+系列字段）、漏斗（`Funnel`）、主次（`DualAxes` 或双 Card）、热力+双饼（`Heatmap`+`Pie`）、指标组半宽等，与 [60-7895](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7895) 示意对齐；附极简代码引用与图例说明。
+
+### v1.1.2 - 2026-05-12
+
+**Added**
+
+- 对 [报表页整理 · node 60-7895](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7895) 整页示意图作结构化拆解（顶栏面包屑+时间、概览多形态、多类图表与底部表区），并补充与侧栏宽度、筛选 Card、`@ant-design/charts` 的落地关系；`3.6.3` 增加顶栏时间可选说明。
+
+### v1.1.1 - 2026-05-12
+
+**Added**
+
+- 报表页「指标卡区」模块规范：`3.6.4` 区分形态 A（仅数值）、形态 B（数值+微型趋势/进度）、形态 C（可点击并与主图表区联动）；补充 Figma 节点 [60-7902](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7902)、[60-7961](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-7961)、[60-8035](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-8035)、[60-8303](https://www.figma.com/design/Fd9KEDcFDKyLduoENanuNv/%E6%8A%A5%E8%A1%A8%E9%A1%B5%E6%95%B4%E7%90%86?node-id=60-8303)；明确主图区与微型图对 `@ant-design/charts` 的使用及与 `antd` `Progress` 的分工。
+
+### v1.1.0 - 2026-05-12
+
+**Added**
+
+- 新增「报表页」页面模板（`3.6`）：内容区纵向框架、筛选与工具操作、指标区、图表栅格、可选明细表、Tabs 子报表、Figma 设计稿节点引用表。
+- PM 自动判型与默认产出中补充报表页分支；`3.1` 总览表增加报表页行。
 
 ### v1.0.0 - 2026-03-20
 

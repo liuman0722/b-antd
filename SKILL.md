@@ -1,8 +1,8 @@
 ---
 name: b-antd
 description: 生成严格遵循 B 端商家系统设计规范的 React + Ant Design 代码。适用于创建列表页、表单页、详情页、报表页等，当用户需要创建 B 端页面或使用 Ant Design 组件时使用此 skill。
-version: 1.2.0
-lastUpdated: 2026-05-14
+version: 1.2.1
+lastUpdated: 2026-05-26
 ---
 
 # B 端商家系统 - Ant Design Skill 规范
@@ -11,8 +11,8 @@ lastUpdated: 2026-05-14
 
 ## 版本信息
 
-- 当前版本：`1.2.0`
-- 发布日期：`2026-05-14`
+- 当前版本：`1.2.1`
+- 发布日期：`2026-05-26`
 - 维护方式：语义化版本（SemVer）
   - `MAJOR`：不兼容变更（规则重构、默认行为变化）
   - `MINOR`：向后兼容新增（新增规范章节、增加默认兜底）
@@ -89,6 +89,8 @@ lastUpdated: 2026-05-14
   修正：`按 b-antd 表单规则调整按钮：单 Card 放表单内，多 Card 使用底部 fixed 操作栏并右对齐。`
 - 现象：筛选区竖向留白巨大、查询/重置像单独占一行或与表单项「脱节」；展开后按钮悬在半空  
   修正：`按 b-antd 4.2.2 落地：所有筛选项 Form.Item 一律 marginBottom: 0，纵向间距只交给 Row gutter={[24,24]}；Row 建议 align="top"；展开态不要把按钮放在独立的整行 Col span={24} 再叠 marginTop，改用最后一行栅格末列吸右（如 Col span={16} 占位 + span={8} flex-end 放按钮组，或末行第三列直接放按钮）；筛选 Form 上统一 layout="horizontal" labelAlign="right" labelCol/wrapperCol（如 8/16），避免首行表单项漏设 marginBottom 与 gutter 叠加。`
+- 现象：收起态两行筛选区看起来贴在一起，第二行像没留行距  
+  修正：`按 b-antd 4.2.2 使用单个 Row gutter={[24,24]} 承载收起态全部 5 个筛选项与按钮列，让第二行由栅格自动换出；不要为了“第一行 / 第二行”视觉分组拆成两个平级 Row，否则两行之间不会共享同一套 gutter，容易出现行距失效。`
 
 ### PM 友好模式（只写需求也可用）
 
@@ -920,12 +922,14 @@ const aiGradientText: React.CSSProperties = {
 - **列数**：固定 3 列（`Col span={8}`）
 - **标签**：右对齐（`labelAlign: 'right'`）
 - **Form 级布局（推荐）**：在 `<Form>` 上统一 `layout="horizontal"`、`labelAlign="right"`、`labelCol={{ span: 8 }}`、`wrapperCol={{ span: 16 }}`，各 `Form.Item` 不再重复写 `labelCol`/`wrapperCol`（减少遗漏、与 Ant Design 多列表单示例一致）。
+- **优先结构（强烈建议）**：多行筛选区优先使用**单个** `Row gutter={[24, 24]}` 承载当前态下的全部筛选项，由栅格**自动换行**形成第 2 / 3 行；**不要**为了视觉上的“第一行 / 第二行”主动拆成多个平级 `Row`，否则两行之间不会共享同一套纵向 `gutter`，容易出现“上下两行贴在一起”的错觉。
 - **Form.Item 底部间距统一**：**每一行**筛选项及按钮区的 `Form.Item` 均须 `style={{ marginBottom: 0 }}`（含筛选区首行；漏掉首行会导致「第一行与第二行之间多出一块默认 margin」）。
 - **多行间距统一来源**：筛选区多行间距必须仅由 `Row` 控制，统一使用 `gutter={[24, 24]}`（横向 24、纵向 24）；**禁止**再依赖 `Form.Item` 默认 `margin-bottom` 充当行距。
 - **行对齐**：`Row` 建议 `align="top"`，避免列等高拉伸时操作列与输入区视觉错位；按钮列可再加 `alignItems: 'flex-end'` 与控件底缘对齐。
 - **收起时**：最多 2 行（5 个筛选项），按钮组在第 2 行第 3 列
 - **展开时**：所有筛选项显示，按钮组在最后一行吸右
 - **展开/收起**：超过 5 个筛选项时显示
+- **收起态实现建议（5 项场景）**：前 5 个筛选项与按钮列优先放在**同一个** `Row` 中，依赖 `Col span={8}` 自动换到第二行；不要写成“第一行 3 项 + 第二行 2 项 + 按钮列”两个平级 `Row`。
 - **最后一行 Form.Item**：设置 `style={{ marginBottom: 0 }}`
 - **按钮区 Form.Item**：与筛选项保持一致，必须设置 `style={{ marginBottom: 0 }}`
 - **按钮吸右（建议）**：按钮容器尽量贴右边界，不要居中或靠左
@@ -1075,11 +1079,20 @@ const aiGradientText: React.CSSProperties = {
 | 使用 moment.js | 使用 dayjs |
 | Menu/Breadcrumb 用 children | 使用 items 属性 |
 | 筛选区首行或展开区 `Form.Item` 未设 `marginBottom: 0`，或与 `Row` 的 `marginTop` 叠加大块竖空白 | 全部筛选项与按钮区 `marginBottom: 0`，行距只来自 `gutter={[24,24]}`（见 `4.2.2`） |
+| 为了视觉分行把收起态 / 展开态筛选项拆成多个平级 `Row`，导致两行之间未共享同一套 `gutter` | 优先使用单个 `Row gutter={[24,24]}` 承载当前态全部筛选项，让栅格自动换行；仅在最后一行为纯按钮区时再单独补一行 |
 | 展开态用 `Col span={24}` 单独一行放按钮并加 `marginTop` | 末行栅格末列吸右（如 `span={16}` + `span={8}` 或 `offset`），见 `4.2.2` |
 
 ---
 
 ## 六、版本变更记录（Changelog）
+
+### v1.2.1 - 2026-05-26
+
+**Changed**
+
+- `4.2.2`：补强筛选区实现约束，明确多行筛选区优先使用**单个** `Row gutter={[24,24]}` 承载当前态全部筛选项并依赖栅格自动换行；新增“收起态 5 项场景”实现建议，避免把筛选项拆成多个平级 `Row` 导致行距失效。
+- `常见失败与修正 Prompt`：新增“收起态两行筛选区贴在一起”的修正语句，直接指出应使用单个 `Row` 自动换行。
+- `五、禁止事项`：新增“把收起态 / 展开态筛选项拆成多个平级 `Row`”反模式及对应正确做法。
 
 ### v1.2.0 - 2026-05-14
 

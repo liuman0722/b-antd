@@ -5,9 +5,9 @@ version: 1.2.6
 lastUpdated: 2026-05-26
 ---
 
-# B 端商家系统 - Ant Design Skill 规范
+# 高德B端PC设计规范
 
-> **核心原则**：所有 UI 严格遵循设计规范，优先使用 Ant Design 组件，Token 复用官方默认值，仅自定义 Primary 主题色。
+> **核心原则**：生成严格遵循高德 B 端 PC 设计规范的 React + Ant Design 代码；优先使用 Ant Design 组件，Token 复用官方默认值，仅自定义 Primary 主题色。
 
 ## 版本信息
 

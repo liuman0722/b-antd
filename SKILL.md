@@ -1,7 +1,7 @@
 ---
 name: b-antd
-description: 生成严格遵循 B 端商家系统设计规范的 React + Ant Design 代码。适用于创建列表页、表单页、详情页、报表页等，当用户需要创建 B 端页面或使用 Ant Design 组件时使用此 skill。
-version: 1.2.1
+description: 生成严格遵循高德B端PC设计规范的 React + Ant Design 代码。适用于创建列表页、表单页、详情页、报表页等，当用户需要创建 高德B端PC页面时使用此 skill。
+version: 1.2.6
 lastUpdated: 2026-05-26
 ---
 
@@ -11,7 +11,7 @@ lastUpdated: 2026-05-26
 
 ## 版本信息
 
-- 当前版本：`1.2.1`
+- 当前版本：`1.2.6`
 - 发布日期：`2026-05-26`
 - 维护方式：语义化版本（SemVer）
   - `MAJOR`：不兼容变更（规则重构、默认行为变化）
@@ -91,6 +91,8 @@ lastUpdated: 2026-05-26
   修正：`按 b-antd 4.2.2 落地：所有筛选项 Form.Item 一律 marginBottom: 0，纵向间距只交给 Row gutter={[24,24]}；Row 建议 align="top"；展开态不要把按钮放在独立的整行 Col span={24} 再叠 marginTop，改用最后一行栅格末列吸右（如 Col span={16} 占位 + span={8} flex-end 放按钮组，或末行第三列直接放按钮）；筛选 Form 上统一 layout="horizontal" labelAlign="right" labelCol/wrapperCol（如 8/16），避免首行表单项漏设 marginBottom 与 gutter 叠加。`
 - 现象：收起态两行筛选区看起来贴在一起，第二行像没留行距  
   修正：`按 b-antd 4.2.2 使用单个 Row gutter={[24,24]} 承载收起态全部 5 个筛选项与按钮列，让第二行由栅格自动换出；不要为了“第一行 / 第二行”视觉分组拆成两个平级 Row，否则两行之间不会共享同一套 gutter，容易出现行距失效。`
+- 现象：筛选区按钮看起来在右侧列里，但没有真正贴右，或者顺序写成“查询 / 重置 / 展开”  
+  修正：`按 b-antd 4.2.2 按钮区强约束落地：按钮组必须吸右，且从左到右固定为“重置”“查询”“展开/收起”；若 Form 设置了统一 labelCol/wrapperCol，则按钮区 Form.Item 必须覆盖为 wrapperCol={{ span: 24 }} 或等价满宽写法，再用 flex-end 贴右。`
 
 ### PM 友好模式（只写需求也可用）
 
@@ -310,7 +312,11 @@ import { Line, Pie, Column } from '@ant-design/charts';
 - **白色背景**，禁止深色背景
 - **必填元素**：Logo（高度 28px） | 企业切换器 | 消息中心 | 用户头像
 
-**Logo 资源**：`https://img.alicdn.com/imgextra/i1/O1CN01MPXRLY1YkTk6SiQwE_!!6000000003097-2-tps-486-84.png`
+**Logo 资源**：默认 Logo 文件位于 `assets/default-logo.png`。
+
+- 需要页面示例里的默认 Logo 时，优先直接引用该文件路径。
+- 需要 data URL 时，执行 `python scripts/print_default_logo_data_url.py` 输出完整值。
+- 不要再把超长 base64 直接内联进 `SKILL.md`，避免影响阅读、搜索与 diff。
 
 ### 2.3 Sider 规范
 - **固定定位**：`position: fixed; top: 56px; bottom: 0`
@@ -932,25 +938,27 @@ const aiGradientText: React.CSSProperties = {
 - **收起态实现建议（5 项场景）**：前 5 个筛选项与按钮列优先放在**同一个** `Row` 中，依赖 `Col span={8}` 自动换到第二行；不要写成“第一行 3 项 + 第二行 2 项 + 按钮列”两个平级 `Row`。
 - **最后一行 Form.Item**：设置 `style={{ marginBottom: 0 }}`
 - **按钮区 Form.Item**：与筛选项保持一致，必须设置 `style={{ marginBottom: 0 }}`
-- **按钮吸右（建议）**：按钮容器尽量贴右边界，不要居中或靠左
-  - 与**同一套** `Row` + `Col span={8}` 栅格对齐：末行第三列直接放「查询 / 重置 / 展开」时，推荐  
-    `<Col span={8} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}>`  
-    + `<Form.Item style={{ marginBottom: 0, width: '100%', textAlign: 'right' }}>`
-  - 当末行已被 3 个筛选项占满、按钮需单独成行时：**不要**使用 `<Row style={{ marginTop: 24 }}><Col span={24}>` 仅放按钮（易产生「第三行悬空」和大空白）。应使用**栅格末列吸右**，例如：  
-    `<Row gutter={[24, 24]} align="top"><Col span={16} /><Col span={8} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}><Form.Item style={{ marginBottom: 0 }}>…按钮…</Form.Item></Col></Row>`  
-    或与 Ant Design 高级搜索示例一致，在最后一行用 `offset` 将按钮组推到右侧（等价效果即可）。
+- **筛选区按钮红线（必遵守）**：
+  - 按钮组必须在**最右侧**。
+  - 若 `Form` 统一设置了 `labelCol / wrapperCol`，按钮区 `Form.Item` 必须改成**满宽**（如 `wrapperCol={{ span: 24 }}`），否则视为未吸右。
+  - 按钮从左到右固定为：**收起态 `重置 → 查询 → 展开`；展开态 `重置 → 查询 → 收起`**。
+  - `查询` 是唯一主按钮；`展开/收起` 永远在最右。
+  - 禁止写成 `查询 → 重置 → 展开/收起`，也禁止把按钮单独放成 `span={24}` 一整行再靠 `marginTop` 调位置。
 - **响应式注意**：若每个筛选项 `Col` 使用 `xs={24}` 而操作列仍在同一 `Row` 内，窄屏下会出现「一筛一项一行、按钮被挤到极下方」。报表/列表筛选以 **≥lg 三列** 为主时，优先使用 `lg={8}`（或 `md`/`sm` 分段）并避免在 `xs` 下无意义地铺满 24；若必须移动优先，可改为抽屉内筛选或横向滚动容器，并在需求中说明。
 
 ```tsx
-// 末行仅操作区吸右（示意；与官方 Form + Grid 高级搜索一致）
+// 筛选区按钮红线示意：最右、满宽、左到右顺序固定
 <Row gutter={[24, 24]} align="top">
   <Col span={16} />
   <Col span={8} style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'flex-end' }}>
-    <Form.Item style={{ marginBottom: 0 }}>
+    <Form.Item style={{ marginBottom: 0, width: '100%' }} wrapperCol={{ span: 24 }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
       <Space>
-        <Button type="primary">查询</Button>
         <Button>重置</Button>
+        <Button type="primary">查询</Button>
+        <Button type="link">展开</Button>
       </Space>
+      </div>
     </Form.Item>
   </Col>
 </Row>
@@ -960,7 +968,7 @@ const aiGradientText: React.CSSProperties = {
 收起状态：
 ┌────────────────────────────────────────────────────────────┐
 │  [字段1]          [字段2]          [字段3]                  │
-│  [字段4]          [字段5]          [查询] [重置] [展开▼]    │
+│  [字段4]          [字段5]          [重置] [查询] [展开▼]    │
 └────────────────────────────────────────────────────────────┘
 
 展开状态：
@@ -968,7 +976,7 @@ const aiGradientText: React.CSSProperties = {
 │  [字段1]          [字段2]          [字段3]                  │
 │  [字段4]          [字段5]          [字段6]                  │
 │  [字段7]          [字段8]          [字段9]                  │
-│                                    [查询] [重置] [收起▲]    │
+│                                    [重置] [查询] [收起▲]    │
 └────────────────────────────────────────────────────────────┘
 ```
 
@@ -1079,12 +1087,48 @@ const aiGradientText: React.CSSProperties = {
 | 使用 moment.js | 使用 dayjs |
 | Menu/Breadcrumb 用 children | 使用 items 属性 |
 | 筛选区首行或展开区 `Form.Item` 未设 `marginBottom: 0`，或与 `Row` 的 `marginTop` 叠加大块竖空白 | 全部筛选项与按钮区 `marginBottom: 0`，行距只来自 `gutter={[24,24]}`（见 `4.2.2`） |
+| 按钮组顺序写成“查询 → 重置 → 展开/收起”或“查询 → 重置” | 固定输出为“重置 → 查询 → 展开/收起”，且 `查询` 为唯一主按钮 |
+| 按钮列看似在最右 `Col` 中，但 `Form.Item` 继续继承全局 `labelCol/wrapperCol` 导致没有真正贴右 | 按钮区单独覆盖 `wrapperCol={{ span: 24 }}` 或使用等价满宽容器，再配合 `flex-end` 吸右 |
 | 为了视觉分行把收起态 / 展开态筛选项拆成多个平级 `Row`，导致两行之间未共享同一套 `gutter` | 优先使用单个 `Row gutter={[24,24]}` 承载当前态全部筛选项，让栅格自动换行；仅在最后一行为纯按钮区时再单独补一行 |
 | 展开态用 `Col span={24}` 单独一行放按钮并加 `marginTop` | 末行栅格末列吸右（如 `span={16}` + `span={8}` 或 `offset`），见 `4.2.2` |
 
 ---
 
 ## 六、版本变更记录（Changelog）
+
+### v1.2.6 - 2026-05-26
+
+**Changed**
+
+- `2.2`：将默认全局 Logo 从正文内联 data URL 抽离为 `assets/default-logo.png`，并新增 `scripts/print_default_logo_data_url.py` 供按需生成完整值，避免超长字符串污染文档阅读与 diff。
+
+### v1.2.5 - 2026-05-26
+
+**Changed**
+
+- `2.2`：将默认全局 Logo 资源从外部图片地址切换为内联 PNG data URL，避免默认示例依赖外部图床。
+
+### v1.2.4 - 2026-05-26
+
+**Changed**
+
+- `4.2.2`：将筛选区按钮规则收敛为更短的“红线规则”版本，只保留最关键的强约束。
+- `4.2.2`：明确“未覆盖满宽 wrapper 视为未吸右”，并把收起态 / 展开态按钮顺序合并为一句，减少模型误读。
+
+### v1.2.3 - 2026-05-26
+
+**Changed**
+
+- `4.2.2`：补充“按钮顺序”解释，明确顺序含义是**从左到右**。
+- `4.2.2`：显式写明收起态按钮顺序为 **`重置` → `查询` → `展开`**，展开态按钮顺序为 **`重置` → `查询` → `收起`**，减少模型误解成逻辑顺序或阅读顺序。
+
+### v1.2.2 - 2026-05-26
+
+**Changed**
+
+- `4.2.2`：将筛选区“按钮吸右”从建议提升为强制规则，明确若 `Form` 使用统一 `labelCol/wrapperCol`，按钮区必须覆盖为满宽 wrapper，避免视觉上未真正贴右。
+- `4.2.2`：新增按钮顺序强约束，筛选区按钮从左到右固定为 **`重置` → `查询` → `展开/收起`**，其中 `查询` 为唯一主按钮。
+- `常见失败与修正 Prompt`、示意代码、ASCII 布局图、`五、禁止事项`：同步更新为新规则，避免继续生成反序按钮。
 
 ### v1.2.1 - 2026-05-26
 
